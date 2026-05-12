@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dicionário Universal - Com Google Sheets</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e1e2f 0%, #2d2d44 100%);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .admin-header {
+            background: linear-gradient(135deg, #2d2d44 0%, #3d3d5c 100%);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .admin-header h1 {
+            color: #6c5ce7;
+            font-size: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .admin-header p {
+            color: #a0a0c0;
+            margin-top: 0.5rem;
+        }
+
+        .sheet-connection {
+            background: #e8f5e9;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid #4caf50;
+        }
+
+        .sheet-connection h3 {
+            color: #2e7d32;
+            margin-bottom: 0.5rem;
+        }
+
+        .inline-input {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .inline-input input {
+            flex: 1;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            border: 1px solid #ccc;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.2rem 0.8rem;
+            border-radius: 1rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 1rem;
+        }
+
+        .status-success {
+            background: #4caf50;
+            color: white;
+        }
+
+        .status-warning {
+            background: #ff9800;
+            color: white;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-left: 4px solid #6c5ce7;
+        }
+
+        .stat-card h3 {
+            color: #2d2d44;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card .number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #6c5ce7;
+        }
+
+        .tools-bar {
+            background: white;
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .tools-bar .left, .tools-bar .right {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .two-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 1024px) {
+            .two-columns {
+                grid-template-columns: 1fr;
+            }
+            body {
+                padding: 1rem;
+            }
+        }
+
+        .form-card, .terms-list {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .form-card h2, .terms-list h2 {
+            color: #2d2d44;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #6c5ce7;
+            padding-bottom: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #2d2d44;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.7rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 0.5rem;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #6c5ce7;
+        }
+
+        .btn {
+            padding: 0.7rem 1.2rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6c5ce7 0%, #5b4bc4 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(108,92,231,0.3);
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .btn-info {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 0.3rem 0.8rem;
+            font-size: 0.8rem;
+        }
+
+        .term-item {
+            background: #f8f9fa;
+            border-radius: 0.7rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid #6c5ce7;
+            transition: all 0.3s;
+        }
+
+        .term-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .term-item h3 {
+            color: #2d2d44;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .term-category {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 1rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+
+        .term-description {
+            color: #4a5568;
+            line-height: 1.4;
+            margin: 0.5rem 0;
+        }
+
+        .term-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.3rem;
+            margin-top: 0.5rem;
+        }
+
+        .tag {
+            background: #e2e8f0;
+            padding: 0.2rem 0.5rem;
+            border-radius: 1rem;
+            font-size: 0.7rem;
+            color: #4a5568;
+        }
+
+        .term-actions {
+            margin-top: 0.8rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .loading, .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #999;
+        }
+
+        .alert {
+            padding: 0.8rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-10px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .alert-success { background: #d1fae5; color: #065f46; }
+        .alert-error { background: #fee2e2; color: #991b1b; }
+        .alert-info { background: #dbeafe; color: #1e40af; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 1rem;
+            max-width: 90%;
+            width: 500px;
+            max-height: 80vh;
+            overflow: auto;
+            padding: 1.5rem;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 0.7rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .category-filter {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .filter-chip {
+            padding: 0.3rem 0.8rem;
+            border-radius: 1rem;
+            background: #f0f0f0;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+        }
+
+        .filter-chip.active {
+            background: #6c5ce7;
+            color: white;
+        }
+
+        .filter-chip:hover {
+            background: #6c5ce7;
+            color: white;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: #e0e0e0;
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #6c5ce7;
+            width: 0%;
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="admin-header">
+            <h1>
+                📚 Admin Dicionário Universal
+                <span style="font-size: 1.2rem;">⚡</span>
+            </h1>
+            <p>Gerencie seus termos | Sincronize com Google Sheets | Importe | Exporte</p>
+        </div>
+
+        <!-- Google Sheets Connection Panel -->
+        <div class="sheet-connection">
+            <h3>🔗 Google Sheets - Sincronização</h3>
+            <p>Conecte sua planilha do Google para sincronizar os dados automaticamente</p>
+            <div class="inline-input">
+                <input type="text" id="sheetUrl" placeholder="Cole o link da planilha publicada">
+                <button id="loadSheetBtn" class="btn btn-success">📥 Carregar da Planilha</button>
+                <button id="syncToSheetBtn" class="btn btn-info">📤 Exportar para CSV (Google Sheets)</button>
+                <button id="disconnectSheetBtn" class="btn btn-secondary">🔌 Desconectar</button>
+            </div>
+            <div style="margin-top: 0.5rem;">
+                <span id="sheetStatus" class="status-badge status-warning">Não conectado</span>
+                <small style="margin-left: 0.5rem;">💡 Publique sua planilha em Arquivo → Compartilhar → Publicar na web</small>
+            </div>
+            <div class="progress-bar" id="progressBar" style="display: none;">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <h3>📖 Total de Termos</h3>
+                <div class="number" id="totalTerms">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>🏷️ Categorias</h3>
+                <div class="number" id="totalCategories">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>🏷️ Tags</h3>
+                <div class="number" id="totalTags">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>📅 Última Atualização</h3>
+                <div class="number" id="lastUpdate" style="font-size: 0.9rem;">-</div>
+            </div>
+        </div>
+
+        <div class="tools-bar">
+            <div class="left">
+                <button id="importCsvBtn" class="btn btn-success">📄 Importar CSV</button>
+                <button id="importJsonBtn" class="btn btn-info">📋 Importar JSON</button>
+                <button id="exportCsvBtn" class="btn btn-primary">📤 Exportar CSV</button>
+                <button id="exportJsonBtn" class="btn btn-primary">💾 Exportar JSON</button>
+            </div>
+            <div class="right">
+                <button id="clearAllBtn" class="btn btn-danger">🗑️ Limpar Tudo</button>
+                <button id="backupBtn" class="btn btn-warning">💿 Backup Completo</button>
+            </div>
+        </div>
+
+        <div class="two-columns">
+            <div class="form-card">
+                <h2 id="formTitle">📝 Adicionar Novo Termo</h2>
+                <div id="alertMessage"></div>
+                
+                <form id="termForm">
+                    <input type="hidden" id="editId" value="">
+                    
+                    <div class="form-group">
+                        <label>📖 Termo / Palavra *</label>
+                        <input type="text" id="termName" required placeholder="Ex: Design Thinking, JavaScript, Kanban">
+                    </div>
+
+                    <div class="form-group">
+                        <label>🏷️ Categoria</label>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <select id="termCategory" style="flex: 2;">
+                                <option value="">Selecionar existente...</option>
+                            </select>
+                            <input type="text" id="newCategory" placeholder="Nova categoria" style="flex: 1;">
+                            <button type="button" id="addCategoryBtn" class="btn btn-secondary btn-sm">➕</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>📝 Definição / Descrição *</label>
+                        <textarea id="termDefinition" rows="3" required placeholder="Descreva o significado do termo..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>🔖 Tags (separadas por vírgula)</label>
+                        <input type="text" id="termTags" placeholder="Ex: tecnologia, inovação, produtividade">
+                    </div>
+
+                    <div class="form-group">
+                        <label>🔗 Referência / Fonte</label>
+                        <input type="text" id="termReference" placeholder="Ex: Wikipedia, Autor, 2024">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="submitBtn" style="width: 100%;">➕ Adicionar Termo</button>
+                    <button type="button" class="btn btn-secondary" id="cancelEditBtn" style="display: none; width: 100%; margin-top: 0.5rem;">❌ Cancelar Edição</button>
+                </form>
+            </div>
+
+            <div class="terms-list">
+                <h2>📚 Dicionário de Termos</h2>
+                
+                <div class="category-filter" id="categoryFilter">
+                    <div class="filter-chip active" data-cat="todos">Todos</div>
+                </div>
+                
+                <input type="text" id="searchInput" class="search-box" placeholder="🔍 Buscar por termo, definição ou tag...">
+                
+                <div id="termsContainer">
+                    <div class="loading">📚 Carregando termos...</div>
+                </div>
+                
+                <div style="margin-top: 1rem; text-align: center; font-size: 0.75rem; color: #999;">
+                    💾 Dados salvos localmente | Sincronize com Google Sheets
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Importação -->
+    <div id="importModal" class="modal">
+        <div class="modal-content">
+            <h3 id="importModalTitle">Importar Arquivo</h3>
+            <input type="file" id="importFileInput" accept=".csv,.json">
+            <div id="importPreview" style="margin-top: 1rem;"></div>
+            <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+                <button id="confirmImportBtn" class="btn btn-primary">Confirmar</button>
+                <button id="cancelImportBtn" class="btn btn-secondary">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let terms = [];
+        let nextId = 1;
+        let categories = new Set();
+        let pendingImport = null;
+        let currentSheetUrl = localStorage.getItem('sheet_url') || '';
+
+        // Dados de exemplo
+        const exampleTerms = [
+            { id: 1, name: "Design Thinking", category: "Metodologias", definition: "Abordagem centrada no ser humano para solução criativa de problemas.", tags: ["inovação", "criatividade"], reference: "Tim Brown" },
+            { id: 2, name: "JavaScript", category: "Programação", definition: "Linguagem de programação para desenvolvimento web.", tags: ["programação", "web"], reference: "ECMAScript" },
+            { id: 3, name: "Kanban", category: "Metodologias", definition: "Sistema visual de gestão de trabalho.", tags: ["agile", "produtividade"], reference: "Taiichi Ohno" }
+        ];
+
+        function init() {
+            loadLocalData();
+            setupEventListeners();
+            updateCategoriesSelect();
+            renderCategoryFilters();
+            
+            if (currentSheetUrl) {
+                document.getElementById('sheetUrl').value = currentSheetUrl;
+                document.getElementById('sheetStatus').textContent = 'Conectado (carregar para sincronizar)';
+                document.getElementById('sheetStatus').className = 'status-badge status-success';
+            }
+        }
+
+        function showProgress(show, percent = 0) {
+            const bar = document.getElementById('progressBar');
+            const fill = document.getElementById('progressFill');
+            if (show) {
+                bar.style.display = 'block';
+                fill.style.width = percent + '%';
+            } else {
+                bar.style.display = 'none';
+                fill.style.width = '0%';
+            }
+        }
+
+        function loadLocalData() {
+            const saved = localStorage.getItem('dictionary_terms');
+            if (saved) {
+                try {
+                    terms = JSON.parse(saved);
+                    if (terms && terms.length > 0) {
+                        nextId = Math.max(...terms.map(t => t.id), 0) + 1;
+                        updateCategoriesSet();
+                    } else {
+                        terms = [...exampleTerms];
+                        nextId = 4;
+                        updateCategoriesSet();
+                    }
+                } catch(e) {
+                    terms = [...exampleTerms];
+                }
+            } else {
+                terms = [...exampleTerms];
+                updateCategoriesSet();
+            }
+            renderTerms();
+            updateStats();
+            saveData();
+        }
+
+        function updateCategoriesSet() {
+            categories.clear();
+            terms.forEach(term => {
+                if (term.category) categories.add(term.category);
+            });
+        }
+
+        function updateCategoriesSelect() {
+            const select = document.getElementById('termCategory');
+            const currentValue = select.value;
+            
+            select.innerHTML = '<option value="">Selecionar existente...</option>';
+            Array.from(categories).sort().forEach(cat => {
+                select.innerHTML += `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`;
+            });
+            
+            if (currentValue && categories.has(currentValue)) {
+                select.value = currentValue;
+            }
+        }
+
+        function renderCategoryFilters() {
+            const container = document.getElementById('categoryFilter');
+            container.innerHTML = '<div class="filter-chip active" data-cat="todos">Todos</div>';
+            
+            Array.from(categories).sort().forEach(cat => {
+                container.innerHTML += `<div class="filter-chip" data-cat="${escapeHtml(cat)}">${escapeHtml(cat)}</div>`;
+            });
+            
+            document.querySelectorAll('.filter-chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+                    chip.classList.add('active');
+                    renderTerms();
+                });
+            });
+        }
+
+        function saveData() {
+            localStorage.setItem('dictionary_terms', JSON.stringify(terms));
+            localStorage.setItem('last_update', new Date().toISOString());
+        }
+
+        function updateStats() {
+            document.getElementById('totalTerms').textContent = terms.length;
+            document.getElementById('totalCategories').textContent = categories.size;
+            
+            const allTags = new Set();
+            terms.forEach(term => {
+                if (term.tags && Array.isArray(term.tags)) {
+                    term.tags.forEach(tag => allTags.add(tag));
+                }
+            });
+            document.getElementById('totalTags').textContent = allTags.size;
+            
+            const lastUpdate = localStorage.getItem('last_update');
+            if (lastUpdate) {
+                document.getElementById('lastUpdate').textContent = new Date(lastUpdate).toLocaleDateString('pt-BR');
+            }
+        }
+
+        function renderTerms() {
+            const container = document.getElementById('termsContainer');
+            const searchTerm = document.getElementById('searchInput')?.value.toLowerCase() || '';
+            const activeCategory = document.querySelector('.filter-chip.active')?.dataset.cat || 'todos';
+            
+            let filtered = terms;
+            if (activeCategory !== 'todos') {
+                filtered = filtered.filter(t => t.category === activeCategory);
+            }
+            if (searchTerm) {
+                filtered = filtered.filter(t => 
+                    t.name.toLowerCase().includes(searchTerm) ||
+                    t.definition.toLowerCase().includes(searchTerm) ||
+                    (t.tags && t.tags.some(tag => tag.toLowerCase().includes(searchTerm))) ||
+                    (t.reference && t.reference.toLowerCase().includes(searchTerm))
+                );
+            }
+            
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="empty-state">📖 Nenhum termo encontrado.</div>';
+                return;
+            }
+            
+            container.innerHTML = filtered.map(term => `
+                <div class="term-item">
+                    <h3>
+                        📖 ${escapeHtml(term.name)}
+                        <span class="term-category">${escapeHtml(term.category || 'Sem categoria')}</span>
+                    </h3>
+                    <div class="term-description">${escapeHtml(term.definition)}</div>
+                    ${term.tags && term.tags.length > 0 ? `
+                        <div class="term-tags">${term.tags.map(tag => `<span class="tag">#${escapeHtml(tag)}</span>`).join('')}</div>
+                    ` : ''}
+                    ${term.reference ? `<div style="margin-top: 0.5rem; font-size: 0.75rem; color: #999;">📚 Fonte: ${escapeHtml(term.reference)}</div>` : ''}
+                    <div class="term-actions">
+                        <button onclick="editTerm(${term.id})" class="btn btn-secondary btn-sm">✏️ Editar</button>
+                        <button onclick="deleteTerm(${term.id})" class="btn btn-danger btn-sm">🗑️ Excluir</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addTerm(termData) {
+            if (!termData.name || !termData.definition) {
+                showAlert('❌ Termo e Definição são obrigatórios!', 'error');
+                return false;
+            }
+            
+            let tags = termData.tags ? termData.tags.split(',').map(t => t.trim()).filter(t => t) : [];
+            
+            const newTerm = {
+                id: nextId++,
+                name: termData.name.trim(),
+                category: termData.category || 'Sem categoria',
+                definition: termData.definition.trim(),
+                tags: tags,
+                reference: termData.reference || '',
+                createdAt: new Date().toISOString()
+            };
+            
+            terms.push(newTerm);
+            categories.add(newTerm.category);
+            updateCategoriesSelect();
+            renderCategoryFilters();
+            renderTerms();
+            updateStats();
+            saveData();
+            showAlert('✅ Termo adicionado!', 'success');
+            return true;
+        }
+
+        function updateTerm(id, termData) {
+            const index = terms.findIndex(t => t.id === parseInt(id));
+            if (index !== -1) {
+                let tags = termData.tags ? termData.tags.split(',').map(t => t.trim()).filter(t => t) : [];
+                
+                terms[index] = {
+                    ...terms[index],
+                    name: termData.name.trim(),
+                    category: termData.category || 'Sem categoria',
+                    definition: termData.definition.trim(),
+                    tags: tags,
+                    reference: termData.reference || '',
+                    updatedAt: new Date().toISOString()
+                };
+                
+                updateCategoriesSet();
+                updateCategoriesSelect();
+                renderCategoryFilters();
+                renderTerms();
+                updateStats();
+                saveData();
+                showAlert('✏️ Termo atualizado!', 'success');
+                return true;
+            }
+            return false;
+        }
+
+        function deleteTerm(id) {
+            const term = terms.find(t => t.id === id);
+            if (confirm(`Excluir "${term?.name}"?`)) {
+                terms = terms.filter(t => t.id !== id);
+                updateCategoriesSet();
+                updateCategoriesSelect();
+                renderCategoryFilters();
+                renderTerms();
+                updateStats();
+                saveData();
+                showAlert('🗑️ Termo removido!', 'success');
+            }
+        }
+
+        function editTerm(id) {
+            const term = terms.find(t => t.id === id);
+            if (term) {
+                document.getElementById('editId').value = term.id;
+                document.getElementById('termName').value = term.name;
+                document.getElementById('termCategory').value = term.category || '';
+                document.getElementById('termDefinition').value = term.definition;
+                document.getElementById('termTags').value = term.tags ? term.tags.join(', ') : '';
+                document.getElementById('termReference').value = term.reference || '';
+                
+                document.getElementById('formTitle').innerHTML = '✏️ Editando Termo';
+                document.getElementById('submitBtn').innerHTML = '💾 Salvar';
+                document.getElementById('cancelEditBtn').style.display = 'block';
+            }
+        }
+
+        function cancelEdit() {
+            document.getElementById('termForm').reset();
+            document.getElementById('editId').value = '';
+            document.getElementById('formTitle').innerHTML = '📝 Adicionar Novo Termo';
+            document.getElementById('submitBtn').innerHTML = '➕ Adicionar Termo';
+            document.getElementById('cancelEditBtn').style.display = 'none';
+        }
+
+        function clearAll() {
+            if (confirm('⚠️ Apagar TODOS os termos? Esta ação não pode ser desfeita!')) {
+                terms = [];
+                nextId = 1;
+                categories.clear();
+                updateCategoriesSelect();
+                renderCategoryFilters();
+                renderTerms();
+                updateStats();
+                saveData();
+                showAlert('🗑️ Todos os termos removidos!', 'success');
+            }
+        }
+
+        function exportToCSV() {
+            const headers = ['name', 'category', 'definition', 'tags', 'reference'];
+            const csvRows = [headers.join(',')];
+            
+            terms.forEach(term => {
+                const tagsString = term.tags ? term.tags.join(';') : '';
+                const row = [
+                    `"${(term.name || '').replace(/"/g, '""')}"`,
+                    `"${(term.category || '').replace(/"/g, '""')}"`,
+                    `"${(term.definition || '').replace(/"/g, '""')}"`,
+                    `"${tagsString.replace(/"/g, '""')}"`,
+                    `"${(term.reference || '').replace(/"/g, '""')}"`
+                ];
+                csvRows.push(row.join(','));
+            });
+            
+            const csvString = csvRows.join('\n');
+            const blob = new Blob(["\uFEFF" + csvString], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.href = url;
+            link.download = `dicionario_${new Date().toISOString().split('T')[0]}.csv`;
+            link.click();
+            URL.revokeObjectURL(url);
+            showAlert('✅ CSV exportado!', 'success');
+        }
+
+        function exportToJSON() {
+            const data = { metadata: { dataExportacao: new Date().toLocaleString('pt-BR'), totalTermos: terms.length }, termos: terms };
+            const json = JSON.stringify(data, null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `dicionario_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showAlert('✅ JSON exportado!', 'success');
+        }
+
+        // Google Sheets Synchronization
+        function extractSheetId(url) {
+            const match = url.match(/\/d\/e\/([a-zA-Z0-9_-]+)/);
+            if (match) return match[1];
+            const match2 = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+            if (match2) return match2[1];
+            return null;
+        }
+
+        async function loadFromGoogleSheets(url) {
+            if (!url) {
+                showAlert('❌ Cole o link da planilha publicada!', 'error');
+                return false;
+            }
+
+            const sheetId = extractSheetId(url);
+            if (!sheetId) {
+                showAlert('❌ Não foi possível extrair o ID da planilha.', 'error');
+                return false;
+            }
+
+            showProgress(true, 10);
+            showAlert('🔄 Carregando da planilha...', 'info');
+            
+            const csvUrl = `https://docs.google.com/spreadsheets/d/e/${sheetId}/pub?output=csv`;
+            
+            try {
+                showProgress(true, 30);
+                const response = await fetch(csvUrl);
+                const csvText = await response.text();
+                
+                if (!csvText.trim()) {
+                    showAlert('⚠️ Planilha vazia.', 'error');
+                    showProgress(false);
+                    return false;
+                }
+                
+                showProgress(true, 60);
+                const lines = csvText.split('\n');
+                const headers = parseCSVLine(lines[0]);
+                
+                const newTerms = [];
+                let maxId = nextId - 1;
+                
+                for (let i = 1; i < lines.length; i++) {
+                    if (!lines[i].trim()) continue;
+                    const values = parseCSVLine(lines[i]);
+                    const term = {};
+                    headers.forEach((header, index) => {
+                        let value = values[index] || '';
+                        value = value.replace(/^"|"$/g, '').trim();
+                        term[header] = value;
+                    });
+                    
+                    if (term.name && term.definition) {
+                        const tags = term.tags ? term.tags.split(';').map(t => t.trim()).filter(t => t) : [];
+                        newTerms.push({
+                            id: ++maxId,
+                            name: term.name,
+                            category: term.category || 'Sem categoria',
+                            definition: term.definition,
+                            tags: tags,
+                            reference: term.reference || '',
+                            createdAt: new Date().toISOString()
+                        });
+                    }
+                }
+                
+                showProgress(true, 90);
+                
+                if (newTerms.length > 0) {
+                    terms = newTerms;
+                    nextId = maxId + 1;
+                    updateCategoriesSet();
+                    updateCategoriesSelect();
+                    renderCategoryFilters();
+                    renderTerms();
+                    updateStats();
+                    saveData();
+                    
+                    currentSheetUrl = url;
+                    localStorage.setItem('sheet_url', url);
+                    document.getElementById('sheetStatus').textContent = 'Conectado ✓';
+                    document.getElementById('sheetStatus').className = 'status-badge status-success';
+                    
+                    showProgress(false);
+                    showAlert(`✅ Carregados ${terms.length} termos do Google Sheets!`, 'success');
+                    return true;
+                } else {
+                    showAlert('⚠️ Nenhum termo encontrado.', 'error');
+                    showProgress(false);
+                    return false;
+                }
+            } catch (error) {
+                showAlert('❌ Erro ao carregar. Verifique se a planilha está publicada.', 'error');
+                showProgress(false);
+                return false;
+            }
+        }
+
+        function exportToGoogleSheetsFormat() {
+            exportToCSV();
+            showAlert('📤 CSV gerado! Importe manualmente no Google Sheets (Arquivo → Importar)', 'info');
+        }
+
+        function disconnectSheet() {
+            currentSheetUrl = '';
+            localStorage.removeItem('sheet_url');
+            document.getElementById('sheetUrl').value = '';
+            document.getElementById('sheetStatus').textContent = 'Não conectado';
+            document.getElementById('sheetStatus').className = 'status-badge status-warning';
+            showAlert('🔌 Desconectado do Google Sheets', 'info');
+        }
+
+        function parseCSVLine(line) {
+            const result = [];
+            let current = '';
+            let inQuotes = false;
+            for (let i = 0; i < line.length; i++) {
+                const char = line[i];
+                if (char === '"') inQuotes = !inQuotes;
+                else if (char === ',' && !inQuotes) { result.push(current); current = ''; }
+                else current += char;
+            }
+            result.push(current);
+            return result;
+        }
+
+        function importFromCSV(csvText) {
+            const lines = csvText.split('\n');
+            const headers = lines[0].split(',').map(h => h.replace(/^"|"$/g, '').trim());
+            const newTerms = [];
+            let maxId = nextId - 1;
+            
+            for (let i = 1; i < lines.length; i++) {
+                if (!lines[i].trim()) continue;
+                const values = parseCSVLine(lines[i]);
+                const term = {};
+                headers.forEach((header, index) => {
+                    let value = values[index] || '';
+                    value = value.replace(/^"|"$/g, '').trim();
+                    term[header] = value;
+                });
+                
+                if (term.name && term.definition) {
+                    const tags = term.tags ? term.tags.split(';').map(t => t.trim()).filter(t => t) : [];
+                    newTerms.push({
+                        id: ++maxId,
+                        name: term.name,
+                        category: term.category || 'Sem categoria',
+                        definition: term.definition,
+                        tags: tags,
+                        reference: term.reference || '',
+                        createdAt: new Date().toISOString()
+                    });
+                }
+            }
+            
+            if (newTerms.length > 0) {
+                terms = [...terms, ...newTerms];
+                nextId = maxId + 1;
+                updateCategoriesSet();
+                updateCategoriesSelect();
+                renderCategoryFilters();
+                renderTerms();
+                updateStats();
+                saveData();
+                showAlert(`✅ Importados ${newTerms.length} termos!`, 'success');
+                return true;
+            }
+            return false;
+        }
+
+        function importFromJSON(jsonData) {
+            try {
+                const data = typeof jsonData === 'string' ? JSON.parse(jsonData) : jsonData;
+                const importedTerms = data.termos || data;
+                if (!Array.isArray(importedTerms)) throw new Error('Formato inválido');
+                
+                let maxId = nextId - 1;
+                const newTerms = [];
+                importedTerms.forEach(term => {
+                    if (term.name && term.definition) {
+                        newTerms.push({
+                            id: ++maxId,
+                            name: term.name,
+                            category: term.category || 'Sem categoria',
+                            definition: term.definition,
+                            tags: term.tags || [],
+                            reference: term.reference || '',
+                            createdAt: term.createdAt || new Date().toISOString()
+                        });
+                    }
+                });
+                
+                if (newTerms.length > 0) {
+                    terms = [...terms, ...newTerms];
+                    nextId = maxId + 1;
+                    updateCategoriesSet();
+                    updateCategoriesSelect();
+                    renderCategoryFilters();
+                    renderTerms();
+                    updateStats();
+                    saveData();
+                    showAlert(`✅ Importados ${newTerms.length} termos!`, 'success');
+                    return true;
+                }
+                return false;
+            } catch (e) {
+                showAlert('❌ Erro no JSON: ' + e.message, 'error');
+                return false;
+            }
+        }
+
+        function backupComplete() {
+            const data = { metadata: { backupDate: new Date().toLocaleString(), totalTerms: terms.length }, termos: terms };
+            const json = JSON.stringify(data, null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `backup_dicionario_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showAlert('💾 Backup completo!', 'success');
+        }
+
+        function loadExample() {
+            if (confirm('Adicionar termos de exemplo?')) {
+                let maxId = nextId - 1;
+                exampleTerms.forEach(term => {
+                    terms.push({ ...term, id: ++maxId, createdAt: new Date().toISOString() });
+                });
+                nextId = maxId + 1;
+                updateCategoriesSet();
+                updateCategoriesSelect();
+                renderCategoryFilters();
+                renderTerms();
+                updateStats();
+                saveData();
+                showAlert('✅ Exemplos adicionados!', 'success');
+            }
+        }
+
+        function addNewCategory() {
+            const newCat = document.getElementById('newCategory').value.trim();
+            if (newCat && !categories.has(newCat)) {
+                categories.add(newCat);
+                updateCategoriesSelect();
+                renderCategoryFilters();
+                document.getElementById('termCategory').value = newCat;
+                document.getElementById('newCategory').value = '';
+                showAlert(`✅ Categoria "${newCat}" adicionada!`, 'success');
+            }
+        }
+
+        function showAlert(message, type) {
+            const alertDiv = document.getElementById('alertMessage');
+            alertDiv.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+            setTimeout(() => alertDiv.innerHTML = '', 4000);
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function openImportModal(type) {
+            const modal = document.getElementById('importModal');
+            document.getElementById('importModalTitle').textContent = type === 'csv' ? 'Importar CSV' : 'Importar JSON';
+            modal.style.display = 'flex';
+            pendingImport = type;
+            document.getElementById('importFileInput').value = '';
+        }
+
+        function closeImportModal() {
+            document.getElementById('importModal').style.display = 'none';
+            pendingImport = null;
+        }
+
+        function confirmImport() {
+            const file = document.getElementById('importFileInput').files[0];
+            if (!file) { showAlert('❌ Selecione um arquivo!', 'error'); return; }
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const content = e.target.result;
+                let success = pendingImport === 'csv' ? importFromCSV(content) : importFromJSON(content);
+                if (success) closeImportModal();
+            };
+            reader.readAsText(file, 'UTF-8');
+        }
+
+        function setupEventListeners() {
+            document.getElementById('termForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const editId = document.getElementById('editId').value;
+                const termData = {
+                    name: document.getElementById('termName').value,
+                    category: document.getElementById('termCategory').value,
+                    definition: document.getElementById('termDefinition').value,
+                    tags: document.getElementById('termTags').value,
+                    reference: document.getElementById('termReference').value
+                };
+                if (editId) { updateTerm(editId, termData); cancelEdit(); }
+                else { addTerm(termData); document.getElementById('termForm').reset(); }
+            });
+            
+            document.getElementById('cancelEditBtn').addEventListener('click', cancelEdit);
+            document.getElementById('clearAllBtn').addEventListener('click', clearAll);
+            document.getElementById('exportCsvBtn').addEventListener('click', exportToCSV);
+            document.getElementById('exportJsonBtn').addEventListener('click', exportToJSON);
+            document.getElementById('backupBtn').addEventListener('click', backupComplete);
+            document.getElementById('addCategoryBtn').addEventListener('click', addNewCategory);
+            document.getElementById('searchInput').addEventListener('input', renderTerms);
+            document.getElementById('importCsvBtn').addEventListener('click', () => openImportModal('csv'));
+            document.getElementById('importJsonBtn').addEventListener('click', () => openImportModal('json'));
+            document.getElementById('confirmImportBtn').addEventListener('click', confirmImport);
+            document.getElementById('cancelImportBtn').addEventListener('click', closeImportModal);
+            
+            document.getElementById('loadSheetBtn').addEventListener('click', () => {
+                const url = document.getElementById('sheetUrl').value.trim();
+                if (url) loadFromGoogleSheets(url);
+                else showAlert('❌ Cole o link da planilha!', 'error');
+            });
+            document.getElementById('syncToSheetBtn').addEventListener('click', exportToGoogleSheetsFormat);
+            document.getElementById('disconnectSheetBtn').addEventListener('click', disconnectSheet);
+        }
+
+        init();
+    </script>
+</body>
+</html>
